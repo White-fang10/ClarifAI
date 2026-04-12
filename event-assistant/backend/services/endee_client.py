@@ -43,19 +43,31 @@ async def upsert_chunks(chunks: List[Dict[str, Any]]):
     async with httpx.AsyncClient() as client:
         points = []
         for chunk in chunks:
-            points.append({
-                "id": str(chunk["id"]),
-                "vector": chunk["vector"],
-                "meta": json.dumps(chunk["payload"])
-            })
+            vec_id = str(chunk["id"])
+            payload_bytes = json.dumps(chunk["payload"]).encode('utf-8')
+            filter_str = ""
+            vector = chunk["vector"]
+            # To compute cosine norm
+            norm = sum(x*x for x in vector) ** 0.5
+            sparse_ids = []
+            sparse_values = []
             
-        res = await client.post(f"{ENDEE_URL}/api/v1/index/{INDEX_NAME}/vector/insert", json=points)
+            # HybridVectorObject: [id, meta, filter, norm, vector, sparse_ids, sparse_values]
+            points.append([vec_id, payload_bytes, filter_str, norm, vector, sparse_ids, sparse_values])
+            
+        packed = msgpack.packb(points)
+        res = await client.post(
+            f"{ENDEE_URL}/api/v1/index/{INDEX_NAME}/vector/insert", 
+            content=packed, 
+            headers={"Content-Type": "application/msgpack"}
+        )
         res.raise_for_status()
         return {"status": "ok"}
 
 async def search(vector: List[float], k: int = 5):
     """
-    Search Endee with vector and return top K chunks
+    Search Endee with vector and return top K chunks.
+    Response structure per result: [similarity, id, meta_bytes, filter, norm, vector]
     """
     async with httpx.AsyncClient() as client:
         payload = {
@@ -65,7 +77,8 @@ async def search(vector: List[float], k: int = 5):
         res = await client.post(f"{ENDEE_URL}/api/v1/index/{INDEX_NAME}/search", json=payload)
         res.raise_for_status()
         
-        decoded = msgpack.unpackb(res.content)
+        # Endee returns msgpack: a list of [similarity, id, meta_bytes, filter, norm, vector]
+        decoded = msgpack.unpackb(res.content, raw=False)
         
         out = []
         if decoded:
@@ -73,12 +86,28 @@ async def search(vector: List[float], k: int = 5):
                 if not item or len(item) < 3:
                     continue
                 score = item[0]
-                meta_bytes = item[2]
-                payload = json.loads(bytearray(meta_bytes).decode('utf-8')) if meta_bytes else {}
+                meta_raw = item[2]  # bytes or string
+                
+                try:
+                    if isinstance(meta_raw, (bytes, bytearray)):
+                        meta_str = meta_raw.decode('utf-8')
+                    else:
+                        meta_str = str(meta_raw)
+                    
+                    data = json.loads(meta_str)
+                    
+                    # Unwrap 'payload' key if present (from our upsert format)
+                    if isinstance(data, dict) and "payload" in data and len(data) == 1:
+                        chunk_payload = data["payload"]
+                    else:
+                        chunk_payload = data
+                        
+                except (json.JSONDecodeError, UnicodeDecodeError):
+                    chunk_payload = {"text": str(meta_raw), "source": "unknown"}
+                
                 out.append({
                     "score": score,
-                    "payload": payload
+                    "payload": chunk_payload
                 })
             
         return out
-

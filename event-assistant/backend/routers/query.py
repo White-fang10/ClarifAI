@@ -1,11 +1,12 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import List, Optional, Dict, Any
 import os
+import json
 
 from services.embedder import get_embedder
 from services.endee_client import search
-from services.llm_service import generate_answer
+from services.llm_service import generate_answer, generate_event_info
 
 router = APIRouter()
 
@@ -16,6 +17,12 @@ class QueryResponse(BaseModel):
     answer: str
     confidence: str
     sources: List[str]
+
+class EventInfo(BaseModel):
+    event_name: str
+    org_name: str
+    suggested_questions: List[str]
+    has_data: bool
 
 # Minimum number of results to trust an answer
 MIN_RESULTS = int(os.getenv("MIN_RESULTS", "1"))
@@ -64,3 +71,35 @@ async def handle_query(req: QueryRequest):
         confidence=confidence,
         sources=sources
     )
+
+@router.get("/event-info", response_model=EventInfo)
+async def get_event_info():
+    """
+    Fetches a broad sample of indexed chunks and uses the LLM to extract
+    event name, org name, and 4 personalized suggested questions.
+    """
+    embedder = get_embedder()
+    
+    # Search with a generic "event overview" query to get broad context
+    query_vector = embedder.embed("event name organization overview rules eligibility")
+    results = await search(query_vector, k=10)
+    
+    if not results:
+        return EventInfo(
+            event_name="Event Assistant",
+            org_name="",
+            suggested_questions=[
+                "What are the submission guidelines?",
+                "What is the event schedule?",
+                "Who can I contact for help?",
+                "What are the judging criteria?",
+            ],
+            has_data=False
+        )
+    
+    context_chunks = [r["payload"]["text"] for r in results if "payload" in r and "text" in r["payload"]]
+    full_context = "\n\n---\n\n".join(context_chunks)
+    
+    info = await generate_event_info(full_context)
+    info["has_data"] = True
+    return EventInfo(**info)

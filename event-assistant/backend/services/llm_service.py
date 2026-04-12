@@ -64,3 +64,63 @@ async def generate_faq(context: str) -> List[Dict[str, str]]:
     except Exception as e:
         print(f"Error generating FAQ with Gemini: {e}")
         return []
+
+async def generate_event_info(context: str) -> Dict:
+    """
+    Extracts event name, organization name, and 4 personalized suggested questions
+    from the document context. Returns a dict with event_name, org_name, and suggested_questions.
+    """
+    DEFAULT = {
+        "event_name": "Event Assistant",
+        "org_name": "",
+        "suggested_questions": [
+            "What are the submission guidelines?",
+            "What is the event schedule?",
+            "Who can I contact for help?",
+            "What are the judging criteria?",
+        ]
+    }
+    try:
+        sys_instruct = (
+            "You are an intelligent document parser. From the provided event document context, extract: "
+            "1. The full event name. "
+            "2. The organization or college name hosting the event. "
+            "3. Exactly 4 highly specific suggested questions a participant would actually ask about THIS specific event — "
+            "based on the real content (e.g. actual rules, deadlines, prizes, team sizes mentioned). "
+            "Do NOT use generic questions. Make them specific to the document content. "
+            "Return a JSON object with keys: event_name (string), org_name (string), suggested_questions (array of 4 strings). "
+            "If event_name or org_name cannot be determined, use empty string."
+        )
+        
+        prompt = f"Document context:\n{context}"
+        response = await client.aio.models.generate_content(
+            model=MODEL_NAME,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=sys_instruct,
+                response_mime_type="application/json",
+                temperature=0.3
+            )
+        )
+        
+        data = json.loads(response.text)
+        
+        # Validate structure
+        event_name = data.get("event_name", "").strip() or DEFAULT["event_name"]
+        org_name = data.get("org_name", "").strip()
+        questions = data.get("suggested_questions", [])
+        
+        # Ensure we have 4 questions
+        if not isinstance(questions, list) or len(questions) < 2:
+            questions = DEFAULT["suggested_questions"]
+        questions = [str(q) for q in questions[:4]]
+        
+        return {
+            "event_name": event_name,
+            "org_name": org_name,
+            "suggested_questions": questions,
+        }
+        
+    except Exception as e:
+        print(f"Error generating event info with Gemini: {e}")
+        return DEFAULT
