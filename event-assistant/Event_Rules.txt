@@ -1,0 +1,24 @@
+AI Hackathon 2026 - Event Rules and Guidelines
+
+1. Eligibility
+- All participants must be currently enrolled students or recent graduates (within 1 year).
+- Teams must consist of 2 to 4 members.
+- Individual participation is not allowed.
+
+2. Submission Deadline
+- All projects must be submitted by Sunday, April 26, 2026, at 11:59 PM PST.
+- Submissions must include a GitHub repository link and a 3-minute demo video.
+- Late submissions will not be accepted under any circumstances.
+
+3. Judging Criteria
+- Innovation and Creativity (30%)
+- Technical Complexity (30%)
+- User Experience and Design (20%)
+- Business Value or Impact (20%)
+
+4. Technology Stack
+- You are free to use any programming languages and frameworks.
+- Using pre-existing open-source code is permitted if properly attributed.
+- You must build something new; submitting pre-existing projects will result in disqualification.
+
+For any further questions, please contact the coordinator at support@hackathon.ai.

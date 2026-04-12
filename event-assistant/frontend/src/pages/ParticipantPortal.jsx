@@ -1,0 +1,172 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { queryAssistant } from '../services/api';
+
+const SUGGESTED = [
+    'What are the submission guidelines?',
+    'What is the event schedule?',
+    'Who can I contact for help?',
+    'What are the judging criteria?',
+];
+
+export default function ParticipantPortal() {
+    const [query, setQuery] = useState('');
+    const [messages, setMessages] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const bottomRef = useRef(null);
+    const inputRef = useRef(null);
+
+    useEffect(() => {
+        bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }, [messages, loading]);
+
+    const send = async (text) => {
+        const q = text || query;
+        if (!q.trim() || loading) return;
+
+        const userMsg = { role: 'user', content: q };
+        setMessages(prev => [...prev, userMsg]);
+        setQuery('');
+        setLoading(true);
+
+        try {
+            const result = await queryAssistant(q);
+            setMessages(prev => [...prev, {
+                role: 'assistant',
+                content: result.answer,
+                confidence: result.confidence,
+                sources: result.sources,
+            }]);
+        } catch {
+            setMessages(prev => [...prev, {
+                role: 'assistant',
+                content: 'Could not reach the event assistant. Please make sure the backend is running.',
+                confidence: null,
+            }]);
+        } finally {
+            setLoading(false);
+            setTimeout(() => inputRef.current?.focus(), 50);
+        }
+    };
+
+    const handleSubmit = (e) => { e.preventDefault(); send(); };
+
+    const isHigh = (conf) => conf && !conf.toLowerCase().includes('low');
+
+    return (
+        <div style={{ maxWidth: '820px', margin: '0 auto', padding: '2rem 2rem 0', height: 'calc(100vh - 64px)', display: 'flex', flexDirection: 'column' }}>
+
+            {/* Header */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '1.25rem', flexShrink: 0 }}>
+                <div style={{ width: '42px', height: '42px', background: 'linear-gradient(135deg,#6378ff,#818cf8)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem', boxShadow: '0 0 20px rgba(99,120,255,0.35)', flexShrink: 0 }}>💬</div>
+                <div>
+                    <h1 style={{ fontSize: '1.4rem', margin: '0 0 2px' }}>Event Assistant Chat</h1>
+                    <p style={{ color: '#64748b', margin: 0, fontSize: '0.83rem' }}>Ask anything about rules, schedule, or guidelines — powered by Endee semantic search</p>
+                </div>
+            </div>
+
+            {/* Chat window */}
+            <div style={{
+                flexGrow: 1,
+                overflowY: 'auto',
+                background: '#0a0e1a',
+                border: '1px solid rgba(99,120,255,0.15)',
+                borderRadius: '16px',
+                padding: '1.5rem',
+                marginBottom: '1rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '1.25rem',
+            }}>
+                {messages.length === 0 ? (
+                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '2rem 0' }} className="animate-fade-in">
+                        <div style={{ width: '64px', height: '64px', background: 'linear-gradient(135deg,rgba(99,120,255,0.2),rgba(129,140,248,0.1))', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.8rem', marginBottom: '1.25rem', border: '1px solid rgba(99,120,255,0.2)' }}>🤖</div>
+                        <h3 style={{ color: '#c7d2fe', marginBottom: '0.5rem', fontWeight: '600' }}>Ask the Event Assistant</h3>
+                        <p style={{ color: '#64748b', fontSize: '0.88rem', marginBottom: '1.75rem', maxWidth: '380px', lineHeight: '1.6' }}>
+                            I can answer questions about event rules, schedules, prizes, and more — based on documents uploaded by your coordinator.
+                        </p>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', justifyContent: 'center', maxWidth: '500px' }}>
+                            {SUGGESTED.map((s, i) => (
+                                <button key={i} onClick={() => send(s)}
+                                    style={{ background: 'rgba(99,120,255,0.08)', border: '1px solid rgba(99,120,255,0.2)', borderRadius: '999px', padding: '0.45rem 1rem', fontSize: '0.82rem', color: '#818cf8', cursor: 'pointer', fontFamily: 'inherit', transition: 'all 0.2s', fontWeight: '500' }}
+                                    onMouseEnter={e => { e.currentTarget.style.background = 'rgba(99,120,255,0.15)'; e.currentTarget.style.borderColor = 'rgba(99,120,255,0.4)'; }}
+                                    onMouseLeave={e => { e.currentTarget.style.background = 'rgba(99,120,255,0.08)'; e.currentTarget.style.borderColor = 'rgba(99,120,255,0.2)'; }}>
+                                    {s}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                ) : (
+                    messages.map((m, idx) => (
+                        <div key={idx} className="animate-fade-in" style={{ display: 'flex', justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start', gap: '10px', alignItems: 'flex-start' }}>
+                            {m.role === 'assistant' && (
+                                <div style={{ width: '32px', height: '32px', background: 'linear-gradient(135deg,#6378ff,#818cf8)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.9rem', flexShrink: 0, marginTop: '2px' }}>🤖</div>
+                            )}
+                            <div style={{ maxWidth: '75%' }}>
+                                <div style={{
+                                    padding: '0.85rem 1.1rem',
+                                    borderRadius: m.role === 'user' ? '16px 16px 4px 16px' : '4px 16px 16px 16px',
+                                    background: m.role === 'user'
+                                        ? 'linear-gradient(135deg,#6378ff,#818cf8)'
+                                        : '#141929',
+                                    border: m.role === 'assistant' ? '1px solid rgba(99,120,255,0.15)' : 'none',
+                                    color: '#e2e8f0',
+                                    fontSize: '0.92rem',
+                                    lineHeight: '1.65',
+                                    whiteSpace: 'pre-wrap',
+                                }}>
+                                    {m.content}
+                                </div>
+
+                                {m.role === 'assistant' && m.confidence && (
+                                    <div style={{ marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+                                        <span className={isHigh(m.confidence) ? 'badge badge-success' : 'badge badge-warning'}>
+                                            {isHigh(m.confidence) ? '✓' : '⚠'} {m.confidence}
+                                        </span>
+                                        {m.sources && m.sources.length > 0 && m.sources.map((src, si) => (
+                                            <span key={si} style={{ background: 'rgba(99,120,255,0.08)', border: '1px solid rgba(99,120,255,0.2)', borderRadius: '999px', padding: '2px 10px', fontSize: '0.73rem', color: '#818cf8', fontWeight: '500' }}>
+                                                📄 {src}
+                                            </span>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                            {m.role === 'user' && (
+                                <div style={{ width: '32px', height: '32px', background: '#1e293b', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.9rem', flexShrink: 0, marginTop: '2px', border: '1px solid rgba(99,120,255,0.15)' }}>👤</div>
+                            )}
+                        </div>
+                    ))
+                )}
+
+                {loading && (
+                    <div className="animate-fade-in" style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
+                        <div style={{ width: '32px', height: '32px', background: 'linear-gradient(135deg,#6378ff,#818cf8)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.9rem', flexShrink: 0 }}>🤖</div>
+                        <div style={{ padding: '0.85rem 1.25rem', background: '#141929', border: '1px solid rgba(99,120,255,0.15)', borderRadius: '4px 16px 16px 16px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            {[0,1,2].map(i => (
+                                <div key={i} style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#6378ff', opacity: 0.7, animation: `pulse-glow 1.2s ease ${i * 0.2}s infinite` }} />
+                            ))}
+                        </div>
+                    </div>
+                )}
+                <div ref={bottomRef} />
+            </div>
+
+            {/* Input */}
+            <form onSubmit={handleSubmit} style={{ display: 'flex', gap: '0.75rem', paddingBottom: '1.5rem', flexShrink: 0 }}>
+                <input
+                    ref={inputRef}
+                    type="text"
+                    value={query}
+                    onChange={e => setQuery(e.target.value)}
+                    placeholder="Ask about rules, deadlines, schedule..."
+                    disabled={loading}
+                    style={{ flexGrow: 1, padding: '0.85rem 1.1rem', borderRadius: '12px', border: '1px solid rgba(99,120,255,0.2)', background: '#0f1628', color: '#e2e8f0', fontSize: '0.93rem' }}
+                    onFocus={e => { e.currentTarget.style.borderColor = '#6378ff'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(99,120,255,0.15)'; }}
+                    onBlur={e => { e.currentTarget.style.borderColor = 'rgba(99,120,255,0.2)'; e.currentTarget.style.boxShadow = 'none'; }}
+                />
+                <button type="submit" disabled={loading || !query.trim()} className="btn btn-primary" style={{ padding: '0.85rem 1.5rem', flexShrink: 0 }}>
+                    {loading ? <div className="spinner" /> : '→'}
+                </button>
+            </form>
+        </div>
+    );
+}
