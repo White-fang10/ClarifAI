@@ -1,7 +1,9 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom';
+import { Zap, Database, Brain, FileText, Link as LinkIcon } from 'lucide-react';
 import CoordinatorPortal from './pages/CoordinatorPortal';
 import ParticipantPortal from './pages/ParticipantPortal';
+import About from './pages/About';
 
 const styles = {
   nav: {
@@ -110,10 +112,10 @@ function Landing() {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem', textAlign: 'left' }}>
         {[
-          { icon: '🗄️', title: 'Endee Vector DB', desc: 'High-performance C++ vector indexing with cosine similarity search.' },
-          { icon: '🧠', title: 'RAG Pipeline', desc: 'Retrieval-Augmented Generation for accurate, grounded AI answers.' },
-          { icon: '📄', title: 'Multi-Format Docs', desc: 'Ingest PDF, DOCX, and TXT files with intelligent chunking.' },
-          { icon: '🔗', title: 'Source Attribution', desc: 'Every answer cites its source document for full transparency.' },
+          { icon: <Database size={32} color="#818cf8" />, title: 'Endee Vector DB', desc: 'High-performance C++ vector indexing with cosine similarity search.' },
+          { icon: <Brain size={32} color="#f472b6" />, title: 'RAG Pipeline', desc: 'Retrieval-Augmented Generation for accurate, grounded AI answers.' },
+          { icon: <FileText size={32} color="#34d399" />, title: 'Multi-Format Docs', desc: 'Ingest PDF, DOCX, and TXT files with intelligent chunking.' },
+          { icon: <LinkIcon size={32} color="#fbbf24" />, title: 'Source Attribution', desc: 'Every answer cites its source document for full transparency.' },
         ].map((f, i) => (
           <div key={i} className="card" style={{ animationDelay: `${i * 80}ms` }} className="card animate-fade-in">
             <div style={{ fontSize: '1.8rem', marginBottom: '0.75rem' }}>{f.icon}</div>
@@ -131,12 +133,15 @@ function App() {
     <BrowserRouter>
       <nav style={styles.nav}>
         <Link to="/" style={styles.logo}>
-          <div style={styles.logoIcon}>⚡</div>
+          <div style={styles.logoIcon}>
+            <Zap size={18} color="#fff" />
+          </div>
           <span style={styles.logoText}>ClarifAI</span>
         </Link>
         <div style={styles.navLinks}>
           <NavLink to="/coordinator">Coordinator</NavLink>
           <NavLink to="/participant">Participant</NavLink>
+          <NavLink to="/about">About</NavLink>
         </div>
       </nav>
       <main>
@@ -144,6 +149,7 @@ function App() {
           <Route path="/" element={<Landing />} />
           <Route path="/coordinator" element={<CoordinatorPortal />} />
           <Route path="/participant" element={<ParticipantPortal />} />
+          <Route path="/about" element={<About />} />
         </Routes>
       </main>
     </BrowserRouter>

@@ -1,45 +1,46 @@
 import React, { useState, useRef } from 'react';
 import { uploadDocument } from '../services/api';
+import { FileText, Scissors, Brain, Database, Search, Sparkles, Zap, Server, Code2, Bot, Hash, Package, UploadCloud, FolderUp, CheckCircle, AlertTriangle, RefreshCw, Layers, Lightbulb } from 'lucide-react';
 
 const WORKFLOW_STEPS = [
     {
         step: '01',
-        icon: '📄',
+        icon: <FileText size={22} />,
         title: 'Document Upload',
         desc: 'Upload PDF, DOCX, or TXT event documents via the drag-and-drop interface.',
         color: '#6378ff',
     },
     {
         step: '02',
-        icon: '🔪',
+        icon: <Scissors size={22} />,
         title: 'Smart Chunking',
         desc: 'Documents split into 400-word chunks with 50-word overlap to preserve context across boundaries.',
         color: '#818cf8',
     },
     {
         step: '03',
-        icon: '🧠',
+        icon: <Brain size={22} />,
         title: 'Semantic Embedding',
         desc: 'Each chunk is encoded into a 384-dimensional dense vector using sentence-transformers all-MiniLM-L6-v2.',
         color: '#a78bfa',
     },
     {
         step: '04',
-        icon: '🗄️',
+        icon: <Database size={22} />,
         title: 'Endee Indexing',
         desc: 'Vectors are persisted to the Endee vector database with cosine similarity space for high-recall retrieval.',
         color: '#c084fc',
     },
     {
         step: '05',
-        icon: '🔍',
+        icon: <Search size={22} />,
         title: 'Semantic Search',
         desc: "Participant queries are embedded and compared via HNSW nearest-neighbor search against the indexed vectors.",
         color: '#e879f9',
     },
     {
         step: '06',
-        icon: '✨',
+        icon: <Sparkles size={22} />,
         title: 'LLM Generation',
         desc: 'Top-K retrieved chunks are assembled as context and passed to Gemini to generate a precise, attributed answer.',
         color: '#f472b6',
@@ -47,12 +48,12 @@ const WORKFLOW_STEPS = [
 ];
 
 const TECH_STACK = [
-    { icon: '⚡', name: 'Endee', role: 'Vector Database', desc: 'C++ HNSW engine with cosine similarity, msgpack binary protocol, sub-millisecond search', color: '#6378ff' },
-    { icon: '🐍', name: 'FastAPI', role: 'Backend API', desc: 'Async Python REST API with Pydantic models, automatic OpenAPI docs, CORS middleware', color: '#22c55e' },
-    { icon: '⚛️', name: 'React + Vite', role: 'Frontend', desc: 'SPA with real-time chat UI, streaming skeleton loaders, drag-and-drop upload', color: '#38bdf8' },
-    { icon: '🤖', name: 'Gemini 2.5 Flash', role: 'LLM', desc: 'Context-grounded answer generation, FAQ generation, and event metadata extraction via JSON mode', color: '#f59e0b' },
-    { icon: '🔡', name: 'all-MiniLM-L6-v2', role: 'Embeddings', desc: '384-dim sentence-transformer for semantic document and query encoding, runs locally', color: '#ec4899' },
-    { icon: '📦', name: 'MessagePack', role: 'Serialization', desc: 'Binary msgpack protocol used for Endee insert and search — bypasses JSON memory limits', color: '#a78bfa' },
+    { icon: <Zap size={20} />, name: 'Endee', role: 'Vector Database', desc: 'C++ HNSW engine with cosine similarity, msgpack binary protocol, sub-millisecond search', color: '#6378ff' },
+    { icon: <Server size={20} />, name: 'FastAPI', role: 'Backend API', desc: 'Async Python REST API with Pydantic models, automatic OpenAPI docs, CORS middleware', color: '#22c55e' },
+    { icon: <Code2 size={20} />, name: 'React + Vite', role: 'Frontend', desc: 'SPA with real-time chat UI, streaming skeleton loaders, drag-and-drop upload', color: '#38bdf8' },
+    { icon: <Bot size={20} />, name: 'Gemini 2.5 Flash', role: 'LLM', desc: 'Context-grounded answer generation, FAQ generation, and event metadata extraction via JSON mode', color: '#f59e0b' },
+    { icon: <Hash size={20} />, name: 'all-MiniLM-L6-v2', role: 'Embeddings', desc: '384-dim sentence-transformer for semantic document and query encoding, runs locally', color: '#ec4899' },
+    { icon: <Package size={20} />, name: 'MessagePack', role: 'Serialization', desc: 'Binary msgpack protocol used for Endee insert and search — bypasses JSON memory limits', color: '#a78bfa' },
 ];
 
 export default function CoordinatorPortal() {
@@ -129,7 +130,7 @@ export default function CoordinatorPortal() {
             {/* Header */}
             <div style={{ marginBottom: '2.5rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '0.75rem' }}>
-                    <div style={{ width: '42px', height: '42px', background: 'linear-gradient(135deg,#6378ff,#818cf8)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem', boxShadow: '0 0 20px rgba(99,120,255,0.35)' }}>📡</div>
+                    <div style={{ width: '42px', height: '42px', background: 'linear-gradient(135deg,#6378ff,#818cf8)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 20px rgba(99,120,255,0.35)' }}><UploadCloud size={22} color="#fff" /></div>
                     <h1 style={{ fontSize: '1.6rem', margin: 0 }}>Coordinator Portal</h1>
                 </div>
                 <p style={{ color: '#64748b', lineHeight: '1.6', margin: 0 }}>
@@ -155,7 +156,7 @@ export default function CoordinatorPortal() {
                     boxShadow: dragOver ? '0 0 30px rgba(99,120,255,0.15)' : 'none',
                 }}
             >
-                <div style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>📂</div>
+                <div style={{ marginBottom: '0.75rem', display: 'flex', justifyContent: 'center' }}><FolderUp size={48} color={dragOver ? '#818cf8' : '#6378ff'} strokeWidth={1.5} /></div>
                 <p style={{ fontWeight: '600', marginBottom: '0.4rem', color: '#c7d2fe' }}>
                     {dragOver ? 'Drop files here!' : 'Drag & drop multiple files'}
                 </p>
@@ -236,7 +237,7 @@ export default function CoordinatorPortal() {
                     {/* Summary bar */}
                     {!results.error && (
                         <div style={{ padding: '0.85rem 1.1rem', borderRadius: '10px', marginBottom: '0.75rem', background: results.error_count === 0 ? 'rgba(34,197,94,0.08)' : 'rgba(245,158,11,0.08)', border: `1px solid ${results.error_count === 0 ? 'rgba(34,197,94,0.25)' : 'rgba(245,158,11,0.25)'}`, display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                            <span style={{ fontSize: '1.1rem' }}>{results.error_count === 0 ? '✅' : '⚠️'}</span>
+                            <span style={{ fontSize: '1.1rem', display: 'flex' }}>{results.error_count === 0 ? <CheckCircle color="#22c55e" /> : <AlertTriangle color="#f59e0b" />}</span>
                             <div style={{ flex: 1 }}>
                                 <p style={{ margin: '0 0 2px', fontWeight: '600', color: results.error_count === 0 ? '#22c55e' : '#f59e0b', fontSize: '0.9rem' }}>
                                     {results.success_count} of {results.total_files} file{results.total_files > 1 ? 's' : ''} indexed successfully
@@ -251,7 +252,7 @@ export default function CoordinatorPortal() {
                     {/* Per-file result rows */}
                     {(results.results || []).map((r, i) => (
                         <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.55rem 0.9rem', background: '#0f1628', borderRadius: '8px', marginBottom: '6px', border: `1px solid ${r.status === 'success' ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)'}` }}>
-                            <span style={{ fontSize: '0.95rem' }}>{r.status === 'success' ? '✅' : '❌'}</span>
+                            <span style={{ fontSize: '0.95rem', display: 'flex' }}>{r.status === 'success' ? <CheckCircle size={16} color="#4ade80" /> : <AlertTriangle size={16} color="#ef4444" />}</span>
                             <span style={{ flex: 1, fontSize: '0.83rem', color: '#c7d2fe', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.filename}</span>
                             {r.status === 'success' ? (
                                 <span style={{ fontSize: '0.75rem', color: '#4ade80', fontWeight: '600', flexShrink: 0 }}>{r.chunks_indexed} chunks</span>
@@ -263,7 +264,7 @@ export default function CoordinatorPortal() {
                     {/* Hard error (network/server) */}
                     {results.error && (
                         <div style={{ padding: '1rem 1.25rem', background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.25)', borderRadius: '10px', display: 'flex', gap: '0.75rem' }}>
-                            <span>⚠️</span>
+                            <AlertTriangle color="#ef4444" style={{ flexShrink: 0 }} />
                             <div>
                                 <p style={{ fontWeight: '600', color: '#ef4444', margin: '0 0 4px' }}>Upload Failed</p>
                                 <p style={{ color: '#94a3b8', margin: 0, fontSize: '0.85rem' }}>{results.error}</p>
@@ -276,7 +277,7 @@ export default function CoordinatorPortal() {
             {/* ── RAG WORKFLOW SECTION ── */}
             <div style={{ marginTop: '3.5rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '0.5rem' }}>
-                    <span style={{ fontSize: '1.3rem' }}>🔄</span>
+                    <span style={{ display: 'flex' }}><RefreshCw size={24} color="#818cf8" /></span>
                     <h2 style={{ fontSize: '1.2rem', margin: 0, color: '#c7d2fe' }}>RAG Pipeline Workflow</h2>
                 </div>
                 <p style={{ color: '#64748b', fontSize: '0.85rem', marginBottom: '1.75rem', marginTop: '0.3rem' }}>
@@ -309,7 +310,7 @@ export default function CoordinatorPortal() {
             {/* ── TECH STACK SECTION ── */}
             <div style={{ marginTop: '3rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '0.5rem' }}>
-                    <span style={{ fontSize: '1.3rem' }}>🛠️</span>
+                    <span style={{ display: 'flex' }}><Layers size={24} color="#6378ff" /></span>
                     <h2 style={{ fontSize: '1.2rem', margin: 0, color: '#c7d2fe' }}>Tech Stack</h2>
                 </div>
                 <p style={{ color: '#64748b', fontSize: '0.85rem', marginBottom: '1.75rem', marginTop: '0.3rem' }}>
@@ -338,7 +339,7 @@ export default function CoordinatorPortal() {
 
             {/* Architecture note */}
             <div style={{ marginTop: '2rem', padding: '1rem 1.25rem', background: 'rgba(99,120,255,0.05)', border: '1px solid rgba(99,120,255,0.15)', borderRadius: '12px', display: 'flex', gap: '0.75rem', alignItems: 'flex-start' }}>
-                <span style={{ fontSize: '1rem', flexShrink: 0 }}>💡</span>
+                <span style={{ flexShrink: 0, marginTop: '2px' }}><Lightbulb size={20} color="#fbbf24" /></span>
                 <p style={{ margin: 0, fontSize: '0.82rem', color: '#64748b', lineHeight: '1.6' }}>
                     <strong style={{ color: '#818cf8' }}>Architecture:</strong> Upload → FastAPI → sentence-transformers → <strong style={{ color: '#818cf8' }}>Endee msgpack insert</strong> → Participant query → embed → <strong style={{ color: '#818cf8' }}>Endee HNSW search</strong> → Gemini LLM → attributed answer.
                     All vector operations happen locally via Endee's C++ engine — no external vector DB dependency.

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { MessageSquare, Building, Bot, FileText, User, Send } from 'lucide-react';
 import { queryAssistant, getEventInfo } from '../services/api';
 
 const DEFAULT_SUGGESTIONS = [
@@ -78,7 +79,7 @@ export default function ParticipantPortal() {
 
             {/* Header with event branding */}
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', marginBottom: '1.25rem', flexShrink: 0 }}>
-                <div style={{ width: '42px', height: '42px', background: 'linear-gradient(135deg,#6378ff,#818cf8)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem', boxShadow: '0 0 20px rgba(99,120,255,0.35)', flexShrink: 0 }}>💬</div>
+                <div style={{ width: '42px', height: '42px', background: 'linear-gradient(135deg,#6378ff,#818cf8)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 20px rgba(99,120,255,0.35)', flexShrink: 0 }}><MessageSquare size={20} color="#fff" /></div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                         <h1 style={{ fontSize: '1.4rem', margin: '0 0 2px' }}>
@@ -91,8 +92,8 @@ export default function ParticipantPortal() {
                         )}
                     </div>
                     {!infoLoading && orgName && (
-                        <p style={{ color: '#818cf8', margin: '0 0 2px', fontSize: '0.83rem', fontWeight: '500' }}>
-                            🏛️ {orgName}
+                        <p style={{ color: '#818cf8', margin: '0 0 2px', fontSize: '0.83rem', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <Building size={14} /> {orgName}
                         </p>
                     )}
                     <p style={{ color: '#64748b', margin: 0, fontSize: '0.78rem' }}>
@@ -116,7 +117,7 @@ export default function ParticipantPortal() {
             }}>
                 {messages.length === 0 ? (
                     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '2rem 0' }} className="animate-fade-in">
-                        <div style={{ width: '64px', height: '64px', background: 'linear-gradient(135deg,rgba(99,120,255,0.2),rgba(129,140,248,0.1))', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.8rem', marginBottom: '1.25rem', border: '1px solid rgba(99,120,255,0.2)' }}>🤖</div>
+                        <div style={{ width: '64px', height: '64px', background: 'linear-gradient(135deg,rgba(99,120,255,0.2),rgba(129,140,248,0.1))', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.25rem', border: '1px solid rgba(99,120,255,0.2)' }}><Bot size={36} color="#818cf8" /></div>
                         
                         {infoLoading ? (
                             <>
@@ -161,7 +162,7 @@ export default function ParticipantPortal() {
                     messages.map((m, idx) => (
                         <div key={idx} className="animate-fade-in" style={{ display: 'flex', justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start', gap: '10px', alignItems: 'flex-start' }}>
                             {m.role === 'assistant' && (
-                                <div style={{ width: '32px', height: '32px', background: 'linear-gradient(135deg,#6378ff,#818cf8)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.9rem', flexShrink: 0, marginTop: '2px' }}>🤖</div>
+                                <div style={{ width: '32px', height: '32px', background: 'linear-gradient(135deg,#6378ff,#818cf8)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: '2px' }}><Bot size={18} color="#fff" /></div>
                             )}
                             <div style={{ maxWidth: '75%' }}>
                                 <div style={{
@@ -185,15 +186,15 @@ export default function ParticipantPortal() {
                                             {isHigh(m.confidence) ? '✓' : '⚠'} {m.confidence}
                                         </span>
                                         {m.sources && m.sources.length > 0 && m.sources.map((src, si) => (
-                                            <span key={si} style={{ background: 'rgba(99,120,255,0.08)', border: '1px solid rgba(99,120,255,0.2)', borderRadius: '999px', padding: '2px 10px', fontSize: '0.73rem', color: '#818cf8', fontWeight: '500' }}>
-                                                📄 {src}
+                                            <span key={si} style={{ background: 'rgba(99,120,255,0.08)', border: '1px solid rgba(99,120,255,0.2)', borderRadius: '999px', padding: '2px 10px', fontSize: '0.73rem', color: '#818cf8', fontWeight: '500', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                                <FileText size={12} /> {src}
                                             </span>
                                         ))}
                                     </div>
                                 )}
                             </div>
                             {m.role === 'user' && (
-                                <div style={{ width: '32px', height: '32px', background: '#1e293b', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.9rem', flexShrink: 0, marginTop: '2px', border: '1px solid rgba(99,120,255,0.15)' }}>👤</div>
+                                <div style={{ width: '32px', height: '32px', background: '#1e293b', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: '2px', border: '1px solid rgba(99,120,255,0.15)' }}><User size={16} color="#94a3b8" /></div>
                             )}
                         </div>
                     ))
@@ -201,7 +202,7 @@ export default function ParticipantPortal() {
 
                 {loading && (
                     <div className="animate-fade-in" style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
-                        <div style={{ width: '32px', height: '32px', background: 'linear-gradient(135deg,#6378ff,#818cf8)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.9rem', flexShrink: 0 }}>🤖</div>
+                        <div style={{ width: '32px', height: '32px', background: 'linear-gradient(135deg,#6378ff,#818cf8)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Bot size={18} color="#fff" /></div>
                         <div style={{ padding: '0.85rem 1.25rem', background: '#141929', border: '1px solid rgba(99,120,255,0.15)', borderRadius: '4px 16px 16px 16px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                             {[0,1,2].map(i => (
                                 <div key={i} style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#6378ff', opacity: 0.7, animation: `pulse-glow 1.2s ease ${i * 0.2}s infinite` }} />
@@ -226,7 +227,7 @@ export default function ParticipantPortal() {
                     onBlur={e => { e.currentTarget.style.borderColor = 'rgba(99,120,255,0.2)'; e.currentTarget.style.boxShadow = 'none'; }}
                 />
                 <button type="submit" disabled={loading || !query.trim()} className="btn btn-primary" style={{ padding: '0.85rem 1.5rem', flexShrink: 0 }}>
-                    {loading ? <div className="spinner" /> : '→'}
+                    {loading ? <div className="spinner" /> : <Send size={18} />}
                 </button>
             </form>
         </div>
