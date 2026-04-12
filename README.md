@@ -1,22 +1,33 @@
-# 🚀 Endee Internship 2026 - Submission Repository
-
 <div align="center">
-  <h3>ClarifAI: AI-Powered Event Intelligence Hub 🧠</h3>
-  <p>Revolutionizing event management with vector embeddings and intelligent RAG-based query resolution</p>
+  <img src="https://img.shields.io/badge/Endee_Internship_2026-Submission-blueviolet?style=for-the-badge&logo=rocket" alt="Endee Internship" />
+  <h1>✨ ClarifAI</h1>
+  <h3>The Next-Generation Event Intelligence Hub</h3>
+  <p><i>Transforming event coordination through Endee's vector engine and real-time RAG inference.</i></p>
+
+  <p align="center">
+    <a href="#-documentation"><b>📖 Docs</b></a> •
+    <a href="#-key-features"><b>🎯 Features</b></a> •
+    <a href="#%EF%B8%8F-system-architecture"><b>🏗️ Architecture</b></a> •
+    <a href="#-quick-start"><b>🚀 Start Engine</b></a> •
+    <a href="#-live-demo"><b>💻 Demo</b></a>
+  </p>
 </div>
 
-📖 [Documentation](#-documentation) • 🎯 [Features](#-key-features) • 🏗️ [Architecture](#%EF%B8%8F-system-architecture) • 🚀 [Quick Start](#-quick-start) • 📊 [Demo](#-live-demo)
+---
 
-## 👨‍💻 Candidate Information
-| Field | Details |
-|---|---|
-| **Name** | Pranesh V |
-| **Institution** | V.S.B Engineering College |
-| **Email** | [esppranesh@gmail.com](mailto:esppranesh@gmail.com) |
-| **GitHub** | [@White-fang10](https://github.com/White-fang10) |
-| **Portfolio** | [pranesh-portfolio-psi.vercel.app](https://pranesh-portfolio-psi.vercel.app/) |
-| **Submission Date** | April 12, 2026 |
-| **Project** | ClarifAI - AI Event Assistant |
+<div align="center">
+  
+### 👤 Developer Profile Dashboard
+
+🎓 **Pranesh V** | 🏢 V.S.B Engineering College<br/>
+📫 <a href="mailto:esppranesh@gmail.com">esppranesh@gmail.com</a> | 📅 April 12, 2026<br/>
+🔗 <a href="https://github.com/White-fang10">GitHub: @White-fang10</a> | 🌐 <a href="https://pranesh-portfolio-psi.vercel.app/">Interactive Portfolio</a><br/>
+
+> **Project Submission:** ClarifAI - AI Event Assistant
+
+</div>
+
+---
 
 ## 🎯 Project Overview
 **ClarifAI** is a production-ready, intelligent full-stack Retrieval-Augmented Generation (RAG) platform purpose-built to act as an AI Assistant for events, hackathons, and conferences. Leveraging the **Endee vector database**, ClarifAI allows event coordinators to upload rulebooks, schedules, and documents, enabling participants to query information with high accuracy, zero hallucinations, and proper source-attribution. 
