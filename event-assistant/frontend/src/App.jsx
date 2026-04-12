@@ -84,11 +84,11 @@ function Landing() {
     <div style={{ maxWidth: '900px', margin: '0 auto', padding: '5rem 2rem 4rem', textAlign: 'center' }} className="animate-fade-in">
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(99,120,255,0.1)', border: '1px solid rgba(99,120,255,0.25)', borderRadius: '999px', padding: '6px 16px', marginBottom: '2rem', fontSize: '0.8rem', color: '#818cf8', fontWeight: '600' }}>
         <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#22c55e', display: 'inline-block', animation: 'pulse-glow 2s ease infinite' }}></span>
-        Powered by Endee Vector Database &amp; GPT-4o-mini
+        Powered by Endee Vector Database &amp; Gemini 2.5 Flash
       </div>
 
       <h1 style={{ fontSize: 'clamp(2.2rem, 5vw, 3.5rem)', fontWeight: '800', marginBottom: '1.5rem', lineHeight: '1.1' }}>
-        <span className="gradient-text">AI Event Assistant</span>
+        <span className="gradient-text">ClarifAI Hub</span>
         <br />
         <span style={{ color: '#94a3b8', fontWeight: '400', fontSize: '0.65em' }}>Semantic Search &amp; RAG for Events</span>
       </h1>
@@ -132,7 +132,7 @@ function App() {
       <nav style={styles.nav}>
         <Link to="/" style={styles.logo}>
           <div style={styles.logoIcon}>⚡</div>
-          <span style={styles.logoText}>Event Assistant AI</span>
+          <span style={styles.logoText}>ClarifAI</span>
         </Link>
         <div style={styles.navLinks}>
           <NavLink to="/coordinator">Coordinator</NavLink>
