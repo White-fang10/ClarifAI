@@ -1,5 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.env
+.venv/
+
+# Endee/C++ build artifacts
+build/
+*.exe
+*.o
+*.obj
+*.dll
+
+# Node
+node_modules/
+dist/
+dist-ssr/
+
+# Other
+*.log
+*.tmp
+.DS_Store
+
 event-assistant/backend/venv/
 event-assistant/backend/.env
-*.log
-build/
-*.tmp

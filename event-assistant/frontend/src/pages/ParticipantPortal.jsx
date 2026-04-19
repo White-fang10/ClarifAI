@@ -9,6 +9,113 @@ const DEFAULT_SUGGESTIONS = [
     'What are the judging criteria?',
 ];
 
+/* ── Neumorphic chat bubble ── */
+function ChatBubble({ msg, isHigh }) {
+    const isUser = msg.role === 'user';
+    return (
+        <div
+            className="animate-fade-in"
+            style={{
+                display: 'flex',
+                justifyContent: isUser ? 'flex-end' : 'flex-start',
+                gap: '10px',
+                alignItems: 'flex-start',
+            }}
+        >
+            {/* Bot avatar */}
+            {!isUser && (
+                <div
+                    style={{
+                        width: '34px',
+                        height: '34px',
+                        borderRadius: '10px',
+                        background: 'linear-gradient(135deg, #6366F1, #818CF8)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                        marginTop: '2px',
+                        boxShadow: '4px 4px 10px rgba(99,102,241,0.3), -2px -2px 6px rgba(255,255,255,0.9)',
+                    }}
+                >
+                    <Bot size={18} color="#fff" />
+                </div>
+            )}
+
+            <div style={{ maxWidth: '75%' }}>
+                <div
+                    style={{
+                        padding: '0.85rem 1.15rem',
+                        borderRadius: isUser ? '16px 16px 4px 16px' : '4px 16px 16px 16px',
+                        background: isUser
+                            ? 'linear-gradient(135deg, #6366F1, #818CF8)'
+                            : '#FFFFFF',
+                        boxShadow: isUser
+                            ? '4px 6px 16px rgba(99,102,241,0.35), -2px -2px 6px rgba(255,255,255,0.5)'
+                            : '5px 5px 14px rgba(163,177,198,0.45), -5px -5px 14px rgba(255,255,255,0.95)',
+                        color: isUser ? '#fff' : '#111827',
+                        fontSize: '0.91rem',
+                        lineHeight: '1.65',
+                        whiteSpace: 'pre-wrap',
+                        border: isUser ? 'none' : '1px solid #E5E7EB',
+                    }}
+                >
+                    {msg.content}
+                </div>
+
+                {/* Confidence / sources */}
+                {!isUser && msg.confidence && (
+                    <div style={{ marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+                        <span className={isHigh(msg.confidence) ? 'badge badge-success' : 'badge badge-warning'}>
+                            {isHigh(msg.confidence) ? '✓' : '⚠'} {msg.confidence}
+                        </span>
+                        {msg.sources?.map((src, si) => (
+                            <span
+                                key={si}
+                                style={{
+                                    background: 'rgba(99,102,241,0.08)',
+                                    border: '1px solid rgba(99,102,241,0.2)',
+                                    borderRadius: '999px',
+                                    padding: '2px 10px',
+                                    fontSize: '0.73rem',
+                                    color: '#6366F1',
+                                    fontWeight: '500',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '4px',
+                                }}
+                            >
+                                <FileText size={11} /> {src}
+                            </span>
+                        ))}
+                    </div>
+                )}
+            </div>
+
+            {/* User avatar */}
+            {isUser && (
+                <div
+                    style={{
+                        width: '34px',
+                        height: '34px',
+                        background: '#F3F4F6',
+                        borderRadius: '10px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                        marginTop: '2px',
+                        boxShadow: '4px 4px 10px rgba(163,177,198,0.45), -4px -4px 10px rgba(255,255,255,0.9)',
+                        border: '1px solid #E5E7EB',
+                    }}
+                >
+                    <User size={16} color="#6B7280" />
+                </div>
+            )}
+        </div>
+    );
+}
+
 export default function ParticipantPortal() {
     const [query, setQuery] = useState('');
     const [messages, setMessages] = useState([]);
@@ -18,7 +125,6 @@ export default function ParticipantPortal() {
     const bottomRef = useRef(null);
     const inputRef = useRef(null);
 
-    // Fetch event info on mount
     useEffect(() => {
         const fetchInfo = async () => {
             try {
@@ -42,8 +148,7 @@ export default function ParticipantPortal() {
         const q = text || query;
         if (!q.trim() || loading) return;
 
-        const userMsg = { role: 'user', content: q };
-        setMessages(prev => [...prev, userMsg]);
+        setMessages(prev => [...prev, { role: 'user', content: q }]);
         setQuery('');
         setLoading(true);
 
@@ -68,89 +173,184 @@ export default function ParticipantPortal() {
     };
 
     const handleSubmit = (e) => { e.preventDefault(); send(); };
-
     const isHigh = (conf) => conf && !conf.toLowerCase().includes('low');
     const suggestions = eventInfo?.suggested_questions || DEFAULT_SUGGESTIONS;
     const eventName = eventInfo?.event_name || 'Event Assistant';
     const orgName = eventInfo?.org_name || '';
 
     return (
-        <div style={{ maxWidth: '820px', margin: '0 auto', padding: '2rem 2rem 0', height: 'calc(100vh - 64px)', display: 'flex', flexDirection: 'column' }}>
-
-            {/* Header with event branding */}
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', marginBottom: '1.25rem', flexShrink: 0 }}>
-                <div style={{ width: '42px', height: '42px', background: 'linear-gradient(135deg,#6378ff,#818cf8)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 20px rgba(99,120,255,0.35)', flexShrink: 0 }}><MessageSquare size={20} color="#fff" /></div>
+        <div
+            style={{
+                maxWidth: '840px',
+                margin: '0 auto',
+                padding: '2rem 2rem 0',
+                height: 'calc(100vh - 64px)',
+                display: 'flex',
+                flexDirection: 'column',
+            }}
+            className="animate-fade-in"
+        >
+            {/* Header */}
+            <div
+                style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '14px',
+                    marginBottom: '1.5rem',
+                    flexShrink: 0,
+                    background: '#FFFFFF',
+                    borderRadius: '18px',
+                    padding: '1rem 1.25rem',
+                    boxShadow: '6px 6px 16px rgba(163,177,198,0.4), -6px -6px 16px rgba(255,255,255,0.95)',
+                    border: '1px solid #E5E7EB',
+                }}
+            >
+                <div
+                    style={{
+                        width: '44px',
+                        height: '44px',
+                        background: 'linear-gradient(135deg, #6366F1, #818CF8)',
+                        borderRadius: '12px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        boxShadow: '4px 4px 10px rgba(99,102,241,0.35), -2px -2px 6px rgba(255,255,255,0.8)',
+                        flexShrink: 0,
+                    }}
+                >
+                    <MessageSquare size={20} color="#fff" />
+                </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                        <h1 style={{ fontSize: '1.4rem', margin: '0 0 2px' }}>
+                        <h1 style={{ fontSize: '1.25rem', margin: '0 0 2px', color: '#111827' }}>
                             {infoLoading ? 'Event Assistant Chat' : `${eventName} Assistant`}
                         </h1>
                         {!infoLoading && eventInfo?.has_data && (
-                            <span style={{ background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.3)', borderRadius: '999px', padding: '2px 10px', fontSize: '0.72rem', color: '#4ade80', fontWeight: '600', letterSpacing: '0.03em' }}>
+                            <span
+                                style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '5px',
+                                    background: 'rgba(16,185,129,0.1)',
+                                    border: '1px solid rgba(16,185,129,0.3)',
+                                    borderRadius: '999px',
+                                    padding: '2px 10px',
+                                    fontSize: '0.71rem',
+                                    color: '#10B981',
+                                    fontWeight: '700',
+                                    letterSpacing: '0.06em',
+                                }}
+                            >
+                                <span className="live-dot" style={{ width: '5px', height: '5px' }} />
                                 LIVE
                             </span>
                         )}
                     </div>
                     {!infoLoading && orgName && (
-                        <p style={{ color: '#818cf8', margin: '0 0 2px', fontSize: '0.83rem', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <Building size={14} /> {orgName}
+                        <p style={{ color: '#6366F1', margin: '0 0 2px', fontSize: '0.82rem', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <Building size={13} /> {orgName}
                         </p>
                     )}
-                    <p style={{ color: '#64748b', margin: 0, fontSize: '0.78rem' }}>
-                        Ask anything about rules, schedule, or guidelines — powered by Endee semantic search
+                    <p style={{ color: '#9CA3AF', margin: 0, fontSize: '0.78rem' }}>
+                        Ask anything about rules, schedule, or guidelines
                     </p>
                 </div>
             </div>
 
             {/* Chat window */}
-            <div style={{
-                flexGrow: 1,
-                overflowY: 'auto',
-                background: '#0a0e1a',
-                border: '1px solid rgba(99,120,255,0.15)',
-                borderRadius: '16px',
-                padding: '1.5rem',
-                marginBottom: '1rem',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '1.25rem',
-            }}>
+            <div
+                style={{
+                    flexGrow: 1,
+                    overflowY: 'auto',
+                    background: '#F3F4F6',
+                    borderRadius: '20px',
+                    padding: '1.5rem',
+                    marginBottom: '1rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '1.25rem',
+                    boxShadow: 'inset 5px 5px 14px rgba(163,177,198,0.5), inset -5px -5px 14px rgba(255,255,255,0.9)',
+                    border: '1px solid #E5E7EB',
+                }}
+            >
                 {messages.length === 0 ? (
-                    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '2rem 0' }} className="animate-fade-in">
-                        <div style={{ width: '64px', height: '64px', background: 'linear-gradient(135deg,rgba(99,120,255,0.2),rgba(129,140,248,0.1))', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.25rem', border: '1px solid rgba(99,120,255,0.2)' }}><Bot size={36} color="#818cf8" /></div>
-                        
+                    <div
+                        style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '2rem 0' }}
+                        className="animate-fade-in"
+                    >
+                        <div
+                            style={{
+                                width: '72px',
+                                height: '72px',
+                                background: '#FFFFFF',
+                                borderRadius: '50%',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                marginBottom: '1.5rem',
+                                boxShadow: '8px 8px 20px rgba(163,177,198,0.5), -8px -8px 20px rgba(255,255,255,0.95)',
+                                border: '1px solid rgba(99,102,241,0.15)',
+                                animation: 'float 3s ease infinite',
+                            }}
+                        >
+                            <Bot size={34} color="#6366F1" />
+                        </div>
+
                         {infoLoading ? (
                             <>
-                                <div style={{ width: '180px', height: '22px', borderRadius: '6px', background: 'rgba(99,120,255,0.12)', marginBottom: '10px', animation: 'pulse-glow 1.4s ease infinite' }} />
-                                <div style={{ width: '280px', height: '14px', borderRadius: '6px', background: 'rgba(99,120,255,0.07)', marginBottom: '6px', animation: 'pulse-glow 1.4s ease 0.1s infinite' }} />
-                                <div style={{ width: '230px', height: '14px', borderRadius: '6px', background: 'rgba(99,120,255,0.07)', marginBottom: '1.75rem', animation: 'pulse-glow 1.4s ease 0.2s infinite' }} />
-                                <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+                                <div className="skeleton" style={{ width: '180px', height: '20px', marginBottom: '10px' }} />
+                                <div className="skeleton" style={{ width: '280px', height: '14px', marginBottom: '6px' }} />
+                                <div className="skeleton" style={{ width: '230px', height: '14px', marginBottom: '1.75rem' }} />
+                                <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' }}>
                                     {[120, 160, 110, 140].map((w, i) => (
-                                        <div key={i} style={{ width: `${w}px`, height: '32px', borderRadius: '999px', background: 'rgba(99,120,255,0.1)', animation: `pulse-glow 1.4s ease ${i * 0.1}s infinite` }} />
+                                        <div key={i} className="skeleton" style={{ width: `${w}px`, height: '32px', borderRadius: '999px' }} />
                                     ))}
                                 </div>
                             </>
                         ) : (
                             <>
-                                <h3 style={{ color: '#c7d2fe', marginBottom: '0.25rem', fontWeight: '600', fontSize: '1.05rem' }}>
+                                <h3 style={{ color: '#111827', marginBottom: '0.3rem', fontWeight: '700', fontSize: '1.05rem' }}>
                                     Ask about {eventName}
                                 </h3>
                                 {orgName && (
-                                    <p style={{ color: '#818cf8', margin: '0 0 0.5rem', fontSize: '0.82rem', fontWeight: '500' }}>
+                                    <p style={{ color: '#6366F1', margin: '0 0 0.5rem', fontSize: '0.82rem', fontWeight: '600' }}>
                                         Hosted by {orgName}
                                     </p>
                                 )}
-                                <p style={{ color: '#64748b', fontSize: '0.88rem', marginBottom: '1.75rem', maxWidth: '400px', lineHeight: '1.6' }}>
+                                <p style={{ color: '#9CA3AF', fontSize: '0.86rem', marginBottom: '1.75rem', maxWidth: '400px', lineHeight: '1.6' }}>
                                     {eventInfo?.has_data
                                         ? `I have indexed the event documents. Ask me anything specific about ${eventName}.`
-                                        : 'I can answer questions about event rules, schedules, prizes, and more — based on documents uploaded by your coordinator.'}
+                                        : 'I can answer questions about event rules, schedules, prizes, and more.'}
                                 </p>
                                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', justifyContent: 'center', maxWidth: '540px' }}>
                                     {suggestions.map((s, i) => (
-                                        <button key={i} onClick={() => send(s)}
-                                            style={{ background: 'rgba(99,120,255,0.08)', border: '1px solid rgba(99,120,255,0.2)', borderRadius: '999px', padding: '0.45rem 1rem', fontSize: '0.82rem', color: '#818cf8', cursor: 'pointer', fontFamily: 'inherit', transition: 'all 0.2s', fontWeight: '500' }}
-                                            onMouseEnter={e => { e.currentTarget.style.background = 'rgba(99,120,255,0.15)'; e.currentTarget.style.borderColor = 'rgba(99,120,255,0.4)'; e.currentTarget.style.color = '#a5b4fc'; }}
-                                            onMouseLeave={e => { e.currentTarget.style.background = 'rgba(99,120,255,0.08)'; e.currentTarget.style.borderColor = 'rgba(99,120,255,0.2)'; e.currentTarget.style.color = '#818cf8'; }}>
+                                        <button
+                                            key={i}
+                                            onClick={() => send(s)}
+                                            style={{
+                                                background: '#FFFFFF',
+                                                border: '1.5px solid #E5E7EB',
+                                                borderRadius: '999px',
+                                                padding: '0.45rem 1rem',
+                                                fontSize: '0.82rem',
+                                                color: '#6366F1',
+                                                cursor: 'pointer',
+                                                fontFamily: 'inherit',
+                                                fontWeight: '500',
+                                                transition: 'all 0.2s',
+                                                boxShadow: '3px 3px 8px rgba(163,177,198,0.4), -3px -3px 8px rgba(255,255,255,0.9)',
+                                            }}
+                                            onMouseEnter={e => {
+                                                e.currentTarget.style.background = 'linear-gradient(135deg, #6366F1, #818CF8)';
+                                                e.currentTarget.style.color = '#fff';
+                                                e.currentTarget.style.borderColor = '#6366F1';
+                                            }}
+                                            onMouseLeave={e => {
+                                                e.currentTarget.style.background = '#FFFFFF';
+                                                e.currentTarget.style.color = '#6366F1';
+                                                e.currentTarget.style.borderColor = '#E5E7EB';
+                                            }}
+                                        >
                                             {s}
                                         </button>
                                     ))}
@@ -159,54 +359,42 @@ export default function ParticipantPortal() {
                         )}
                     </div>
                 ) : (
-                    messages.map((m, idx) => (
-                        <div key={idx} className="animate-fade-in" style={{ display: 'flex', justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start', gap: '10px', alignItems: 'flex-start' }}>
-                            {m.role === 'assistant' && (
-                                <div style={{ width: '32px', height: '32px', background: 'linear-gradient(135deg,#6378ff,#818cf8)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: '2px' }}><Bot size={18} color="#fff" /></div>
-                            )}
-                            <div style={{ maxWidth: '75%' }}>
-                                <div style={{
-                                    padding: '0.85rem 1.1rem',
-                                    borderRadius: m.role === 'user' ? '16px 16px 4px 16px' : '4px 16px 16px 16px',
-                                    background: m.role === 'user'
-                                        ? 'linear-gradient(135deg,#6378ff,#818cf8)'
-                                        : '#141929',
-                                    border: m.role === 'assistant' ? '1px solid rgba(99,120,255,0.15)' : 'none',
-                                    color: '#e2e8f0',
-                                    fontSize: '0.92rem',
-                                    lineHeight: '1.65',
-                                    whiteSpace: 'pre-wrap',
-                                }}>
-                                    {m.content}
-                                </div>
-
-                                {m.role === 'assistant' && m.confidence && (
-                                    <div style={{ marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
-                                        <span className={isHigh(m.confidence) ? 'badge badge-success' : 'badge badge-warning'}>
-                                            {isHigh(m.confidence) ? '✓' : '⚠'} {m.confidence}
-                                        </span>
-                                        {m.sources && m.sources.length > 0 && m.sources.map((src, si) => (
-                                            <span key={si} style={{ background: 'rgba(99,120,255,0.08)', border: '1px solid rgba(99,120,255,0.2)', borderRadius: '999px', padding: '2px 10px', fontSize: '0.73rem', color: '#818cf8', fontWeight: '500', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                                                <FileText size={12} /> {src}
-                                            </span>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                            {m.role === 'user' && (
-                                <div style={{ width: '32px', height: '32px', background: '#1e293b', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: '2px', border: '1px solid rgba(99,120,255,0.15)' }}><User size={16} color="#94a3b8" /></div>
-                            )}
-                        </div>
-                    ))
+                    messages.map((m, idx) => <ChatBubble key={idx} msg={m} isHigh={isHigh} />)
                 )}
 
+                {/* Typing indicator */}
                 {loading && (
                     <div className="animate-fade-in" style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
-                        <div style={{ width: '32px', height: '32px', background: 'linear-gradient(135deg,#6378ff,#818cf8)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Bot size={18} color="#fff" /></div>
-                        <div style={{ padding: '0.85rem 1.25rem', background: '#141929', border: '1px solid rgba(99,120,255,0.15)', borderRadius: '4px 16px 16px 16px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            {[0,1,2].map(i => (
-                                <div key={i} style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#6378ff', opacity: 0.7, animation: `pulse-glow 1.2s ease ${i * 0.2}s infinite` }} />
-                            ))}
+                        <div
+                            style={{
+                                width: '34px',
+                                height: '34px',
+                                background: 'linear-gradient(135deg, #6366F1, #818CF8)',
+                                borderRadius: '10px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                flexShrink: 0,
+                                boxShadow: '4px 4px 10px rgba(99,102,241,0.3)',
+                            }}
+                        >
+                            <Bot size={18} color="#fff" />
+                        </div>
+                        <div
+                            style={{
+                                padding: '0.85rem 1.25rem',
+                                background: '#FFFFFF',
+                                border: '1px solid #E5E7EB',
+                                borderRadius: '4px 16px 16px 16px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '5px',
+                                boxShadow: '5px 5px 14px rgba(163,177,198,0.45), -5px -5px 14px rgba(255,255,255,0.95)',
+                            }}
+                        >
+                            <span className="typing-dot" />
+                            <span className="typing-dot" />
+                            <span className="typing-dot" />
                         </div>
                     </div>
                 )}
@@ -222,11 +410,31 @@ export default function ParticipantPortal() {
                     onChange={e => setQuery(e.target.value)}
                     placeholder={eventInfo?.has_data ? `Ask about ${eventName}...` : 'Ask about rules, deadlines, schedule...'}
                     disabled={loading}
-                    style={{ flexGrow: 1, padding: '0.85rem 1.1rem', borderRadius: '12px', border: '1px solid rgba(99,120,255,0.2)', background: '#0f1628', color: '#e2e8f0', fontSize: '0.93rem' }}
-                    onFocus={e => { e.currentTarget.style.borderColor = '#6378ff'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(99,120,255,0.15)'; }}
-                    onBlur={e => { e.currentTarget.style.borderColor = 'rgba(99,120,255,0.2)'; e.currentTarget.style.boxShadow = 'none'; }}
+                    style={{
+                        flexGrow: 1,
+                        padding: '0.85rem 1.15rem',
+                        borderRadius: '12px',
+                        border: '1.5px solid #E5E7EB',
+                        background: '#F9FAFB',
+                        color: '#111827',
+                        fontSize: '0.93rem',
+                        boxShadow: 'inset 4px 4px 10px rgba(163,177,198,0.45), inset -4px -4px 10px rgba(255,255,255,0.9)',
+                    }}
+                    onFocus={e => {
+                        e.currentTarget.style.borderColor = '#6366F1';
+                        e.currentTarget.style.boxShadow = 'inset 4px 4px 10px rgba(163,177,198,0.45), inset -4px -4px 10px rgba(255,255,255,0.9), 0 0 0 3px rgba(99,102,241,0.12)';
+                    }}
+                    onBlur={e => {
+                        e.currentTarget.style.borderColor = '#E5E7EB';
+                        e.currentTarget.style.boxShadow = 'inset 4px 4px 10px rgba(163,177,198,0.45), inset -4px -4px 10px rgba(255,255,255,0.9)';
+                    }}
                 />
-                <button type="submit" disabled={loading || !query.trim()} className="btn btn-primary" style={{ padding: '0.85rem 1.5rem', flexShrink: 0 }}>
+                <button
+                    type="submit"
+                    disabled={loading || !query.trim()}
+                    className="btn btn-primary"
+                    style={{ padding: '0.85rem 1.4rem', flexShrink: 0, borderRadius: '12px' }}
+                >
                     {loading ? <div className="spinner" /> : <Send size={18} />}
                 </button>
             </form>
